@@ -448,11 +448,27 @@ void *tmuf_replay_write(const tmuf_track *track, const tmuf_input *inputs, uint3
   wb_str(&b, "");
   skippable_end(&b, c);
   wb_u32(&b, 0x03092018u); /* the car */
-  const int map_car = base->map.vehicle[0] && base->map.vehicle[0][0] &&
-                      strcmp(base->map.vehicle[0], base->vehicle_name ? base->vehicle_name : "") == 0;
+  /* the map's car when it names this one, else the collection's own car
+     ident (chunk 0x03033009): CGameCtnChallenge::GetVehicleIdent
+     (0x005a66c0) falls back to the chapter's when the map's id is unset or
+     "Unassigned", and the game refuses a replay whose car ident its
+     catalog lacks ("Stadium" as the collection: "You don't have the
+     correct version of vehicle"); the game's own replays hold
+     StadiumCar / Vehicles / Nadeo */
+  const char *car = base->vehicle_name ? base->vehicle_name : "";
+  const int map_car = base->map.vehicle[0] && base->map.vehicle[0][0] && strcmp(base->map.vehicle[0], car) == 0;
+  const tmuf_collection *coll = base->scene.collection_info;
+  const int coll_car = !map_car && coll && coll->vehicle[0] && coll->vehicle[1] && coll->vehicle[1][0] &&
+                       strcmp(coll->vehicle[0], car) == 0;
   wb_id(&b, &body_ids, base->vehicle_name);
-  wb_id(&b, &body_ids, map_car ? base->map.vehicle[1] : base->scene.collection);
-  wb_id(&b, &body_ids, map_car ? base->map.vehicle[2] : "Nadeo");
+  wb_id(&b, &body_ids,
+        map_car    ? base->map.vehicle[1]
+        : coll_car ? coll->vehicle[1]
+                   : base->scene.collection);
+  wb_id(&b, &body_ids,
+        map_car                                       ? base->map.vehicle[2]
+        : coll_car && coll->vehicle[2] && coll->vehicle[2][0] ? coll->vehicle[2]
+                                                      : "Nadeo");
 
   wb_u32(&b, 0x03092019u); /* the inputs */
   wb_u32(&b, duration);
