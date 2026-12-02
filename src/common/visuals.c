@@ -496,7 +496,9 @@ static uint32_t material_of(builder *b, const tmuf_scene_visual *v, tmuf_asset *
       m->has_render_state = sh->has_apply_state;
       m->render_state[0] = sh->apply_state[0];
       m->render_state[1] = sh->apply_state[1];
-      m->visible_id = sh->visible_id;
+      m->visible_id = custom ? (uint16_t)((~custom->visible_mask & sh->visible_id) |
+                                          (custom->visible_value & custom->visible_mask))
+                             : sh->visible_id;
       m->hidden = (sh->visible_id & 0x100u) != 0;
       const tmuf_plug_bitmap *alpha_bitmap;
       shader_textures(b, m, sa, sh, custom, ca, &alpha_bitmap);

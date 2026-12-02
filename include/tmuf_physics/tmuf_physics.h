@@ -551,7 +551,9 @@ typedef struct tmuf_visual_material {
      VIdViewDepOcclusion, 5 VIdOnlyRefracted, 6 VIdHideWhenUnderground, 7
      VIdHideWhenOverground, 8 VIdHideAlways, 9 VIdViewDepWindIntens, 10
      VIdBackground, 11 VIdGrassRGB, 12 VIdLightGenP, 13 VIdVehicle, 14
-     VIdHideOnlyDirect; 0 when there is no shader */
+     VIdHideOnlyDirect; 0 when there is no shader. With the bits the
+     material's custom block sets over the shader's own (VIdGrassRGB is set
+     that way on the Stadium's grass materials) */
   uint16_t visible_id;
   /* VIdHideAlways (visible_id bit 8): the game draws nothing with this
      material (CHmsZoneVPacker::AddTree leaves its trees out and their

@@ -173,8 +173,12 @@ typedef struct tmuf_plug_material {
   tmuf_gbx_node **device_day, **device_night;
 } tmuf_plug_material;
 
-/* CPlugMaterialCustom: the bitmaps it substitutes by sampler name */
+/* CPlugMaterialCustom: the bitmaps it substitutes by sampler name, and the
+   bits of the shader's VisibleId it sets (chunk 0x0903a00d flag 1, an
+   SPlugVisibleFilter: id = (~visible_mask & id) | (visible_value & visible_mask),
+   CPlugShader::ApplyFidParameters) */
 typedef struct tmuf_plug_material_custom {
+  uint16_t visible_mask, visible_value;
   uint32_t bitmap_count;
   const char **bitmap_names;
   tmuf_gbx_node **bitmaps;

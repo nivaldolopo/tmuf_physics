@@ -944,12 +944,14 @@ static void custom_bitmap_skip(tmuf_gbx *g, void *node, uint32_t id) {
 }
 
 static void custom_flags(tmuf_gbx *g, void *node, uint32_t id) {
-  UNUSED(node);
   UNUSED(id);
+  tmuf_plug_material_custom *m = node;
   uint32_t f = tmuf_gbx_u32(g);
   tmuf_gbx_skip(g, 12);
-  if (f & 1)
-    tmuf_gbx_skip(g, 4);
+  if (f & 1) {
+    m->visible_mask = tmuf_gbx_u16(g);
+    m->visible_value = tmuf_gbx_u16(g);
+  }
 }
 
 static const tmuf_gbx_chunk MATERIAL_CUSTOM_CHUNKS[] = {
